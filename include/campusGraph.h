@@ -8,8 +8,7 @@ using namespace std;
 class CampusGraph {
     private:
         vector<string> buildings;
-        vector<vector<int> > adjacencyList;
-        
+        vector<vector<int> > adjacencyList;        
 
     public:
         CampusGraph();
@@ -21,6 +20,6 @@ class CampusGraph {
         void graphCountsAndDegrees(const vector<string>& buildings, const vector<vector<int>>& adjacencyList) const;
         void bfsSearch(const string& startBuilding, const vector<string>& buildings, const vector<vector<int>>& adjacencyList) const;
         void shortestPath(const string& startBuilding, const string& endBuilding) const;
-        void connectivityReport() const;
+        void connectivityReport(const vector<string>& buildings, const vector<vector<int>>& adjacencyList) const;
 };
 #endif
