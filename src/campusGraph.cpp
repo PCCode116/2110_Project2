@@ -105,3 +105,126 @@ void CampusGraph::bfsSearch(const string& startBuilding, const vector<string>& b
         }
     }
 }
+void CampusGraph::shortestPath(const string& startBuilding, const string& endBuilding) const{
+    int startIndex = findBuildingIndex(startBuilding);
+    int endIndex = findBuildingIndex(endBuilding);
+    int currentIndex = endIndex;
+    if (startIndex == -1 || endIndex == -1) {
+        cout << "Warning: One or both buildings not found for shortest path: " << startBuilding << " - " << endBuilding << endl;
+        return;
+    }
+    if (startIndex == endIndex) {
+        cout << "Warning: Start and end buildings are the same: " << startBuilding << endl;
+        return;
+    }
+    
+    vector<int> parent(buildings.size(), -1);
+    vector<bool> visited(buildings.size(), false);
+    queue<int> bfsQueue;
+
+    bfsQueue.push(startIndex);
+    visited[startIndex] = true;
+
+    while (!bfsQueue.empty()) {
+        int currentIndex = bfsQueue.front();
+        bfsQueue.pop();
+
+        if (currentIndex == endIndex) {
+            break;
+        }
+
+        for (int neighbor : adjacencyList[currentIndex]) {
+            if (!visited[neighbor]) {
+                bfsQueue.push(neighbor);
+                visited[neighbor] = true;
+                parent[neighbor] = currentIndex;
+            }
+        }
+    }
+    if (parent[endIndex] == -1 && startIndex != endIndex) {
+        cout << "No path found from " << startBuilding << " to " << endBuilding << endl;
+        return;
+    }
+    stack<int> pathStack;
+    while (currentIndex != -1) {
+        pathStack.push(currentIndex);
+        currentIndex = parent[currentIndex];
+    }
+    int pathcount = 0;
+
+    while(!pathStack.empty()) {
+        cout << buildings[pathStack.top()];
+        pathStack.pop();
+        if (!pathStack.empty()) {
+            cout << " -> ";
+        }
+        pathcount++;
+    }
+    cout << endl;
+    int pathlength = pathcount - 1;
+    cout << "Shortest path length: " << pathlength << " connections" << endl;
+}
+void CampusGraph::connectivityReport(const vector<string>& buildings, const vector<vector<int>>& adjacencyList) const{
+    int maxDegree = 0;
+    int totaldegree = 0;
+    
+    for(int i = 0; i < buildings.size(); ++i) {
+        int degree = adjacencyList[i].size();
+        totaldegree += degree;
+        if (degree > maxDegree) {
+            maxDegree = degree;
+        }
+    }
+    
+    int totalCOnnections = totaldegree / 2;
+
+    cout << "Total Buildings: " << buildings.size() << endl;
+    cout << "Total Connections: " << totalCOnnections << endl;
+    cout << "Highest Degree (" << maxDegree << "): ";
+
+    for (int i = 0; i < buildings.size(); ++i) {
+        if (adjacencyList[i].size() == maxDegree) {
+            cout << buildings[i] << " ";
+        }
+    }
+
+    cout << endl;
+    cout << "Isolated Buildings: ";
+    bool hasIsolated = false;
+
+    for (int i = 0; i < buildings.size(); ++i) {
+        if (adjacencyList[i].empty()) {
+            cout << buildings[i] << " ";
+            hasIsolated = true;
+        }
+    }
+
+    if (!hasIsolated) {
+        cout << "None";
+    }
+    cout << endl;
+
+    vector<bool> visited(buildings.size(), false);
+    int componentCount = 0;
+    for(int i = 0; i < buildings.size(); ++i) {
+        if (!visited[i]) {
+            componentCount++;
+            queue<int> bfsQueue;
+            bfsQueue.push(i);
+            visited[i] = true;
+
+            while (!bfsQueue.empty()) {
+                int currentIndex = bfsQueue.front();
+                bfsQueue.pop();
+
+                for (int neighbor : adjacencyList[currentIndex]) {
+                    if (!visited[neighbor]) {
+                        bfsQueue.push(neighbor);
+                        visited[neighbor] = true;
+                    }
+                }
+            }
+        }
+    }
+    cout << "Connected Components: " << componentCount << endl;
+}
