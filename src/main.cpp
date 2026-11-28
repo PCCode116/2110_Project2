@@ -309,14 +309,22 @@ int main(){
         cout << "==== Campus Navigation and Facilities System ====" << endl;
         cout << "1. Visit all facilities: " << endl;
         cout << "2. Search Facilities by ID" << endl;
-        cout << "3. View campus Graph" << endl; // me
-        cout << "4. Display graph counts and degrees" << endl; // me
-        cout << "5. Find reachable buildings" << endl; //me
-        cout << "6. Add departments" << endl;
-        cout << "7. Search departments" << endl;
-        cout << "8. Display departments hierarchy" << endl;
-        cout << "9. Run preorder traversal" << endl;
-        cout << "10. Exit" << endl;
+        cout << "3. Search Facilities by Name" << endl;
+        cout << "4. Search Facilities by Category" << endl;
+        cout << "5. View campus Graph" << endl; // me
+        cout << "6. Display graph counts and degrees" << endl; // me
+        cout << "7. Find reachable buildings" << endl; //me
+        cout << "8. Find shortest path " << endl; // me
+        cout << "9. Add departments" << endl;
+        cout << "10. Search departments" << endl;
+        cout << "11. Display departments hierarchy" << endl;
+        cout << "12. Preorder traversal" << endl;
+        cout << "13. Postorder traversal" << endl;
+        cout << "14. Level-order traversal" << endl;
+        cout << "15. Department Stats" << endl;
+        cout << "16. Facility Category Report" << endl;
+        cout << "17. Graph connectivity Report" << endl; // me
+        cout << "18. Exit" << endl;
         cout << "Enter your choice: ";
         cin >> choice;
         switch(choice) {
@@ -334,33 +342,54 @@ int main(){
                 }
                 break;
             }
-            case 3:
-                campusGraph.displayGraph(buildings, adjacencyList);
+            case 3: 
+                // Search Facilities by Name
                 break;
             case 4:
-                campusGraph.graphCountsAndDegrees(buildings, adjacencyList);
+                // Search Facilities by Category
                 break;
             case 5:
-                
+                campusGraph.displayGraph(buildings, adjacencyList);
+                break;
+            case 6:
+                campusGraph.graphCountsAndDegrees(buildings, adjacencyList);
+                break;
+            case 7:
                 cout << "Enter the starting building: ";
                 cin >> startingBuilding;
                 campusGraph.bfsSearch(startingBuilding, buildings, adjacencyList);
                 break;
-            case 6:
-                // Add Departmentsg
-                break;  
-            case 7:
-                // Search Departments
-                break;
             case 8:
-                // Display Departments Hierarchy    
-                break;
+                campusGraph.shortestPath(startingBuilding, startingBuilding);
+                break;  
             case 9:
-                // Run Preorder Traversal
+                // Add Departments
                 break;
             case 10:
-                cout << "Thank you for using the Campus Navigation and Facilities System." << endl;
+                // Search Departments  
                 break;
+            case 11:
+                // Display Departments Hierarchy
+                break;
+            case 12:
+                // Preorder Traversal
+            case 13:
+                // Postorder Traversal
+                break;
+            case 14:
+                // Level-order Traversal
+                break;
+            case 15:
+                // Department Stats
+                break;  
+            case 16:
+                // Facility Category Report
+                break;
+            case 17:
+                campusGraph.connectivityReport(buildings, adjacencyList);
+                break;
+            case 18:    
+            cout << "Thank you for using the Campus Navigation and Facilities System." << endl;
             default:
                 cout << "Invalid choice. Please try again." << endl;
                 break;
