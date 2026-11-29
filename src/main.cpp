@@ -3,6 +3,7 @@
 #include <string>    
 #include <vector>
 #include <facilitieHash.h>
+#include <tree.h>
 #include <campusGraph.h>
 using namespace std;
 //g++ -I include src/main.cpp src/campusGraph.cpp src/facilitieHash.cpp -o program
@@ -230,7 +231,7 @@ void loadFacilities(const string& filename, FacilitiesHash& facilitiesHash, cons
     facilitiesHash.displayStats();
 
 }
-void loadDepartments(const string& filename) {
+void loadDepartments(const string& filename, DepartmentTree& departmentTree) {
     ifstream departmentFile(filename);
     int accepted = 0;
     int rejected = 0;
@@ -245,47 +246,38 @@ void loadDepartments(const string& filename) {
         line++;
         department = trim(department);
         
-        if(department.empty()) {
+        if(department.empty() || department[0] == '#') {
             continue;
         }
-        if(department[0] == '#') {
-            continue;
-        }
-        size_t pos = department.find('|');
-        if(pos == string::npos || department.find('|', pos + 1) != string::npos) {
+        size_t position = department.find('|');
+        if(position == string::npos || department.find('|', position + 1) != string::npos) {
             cout << "Warning: Invalid department format in file name: " << filename << ", line: " << line << endl;
             rejected++;
             continue;
         }
+        string departmentName = trim(department.substr(0, position));
+        string parentDepartmentName = trim(department.substr(position + 1));
 
-        string departmentName = trim(department.substr(0, pos));
-        string parentName = trim(department.substr(pos + 1));
-
-        if(departmentName.empty() || parentName.empty()) {
+        if(departmentName.empty()) {
             cout << "Warning: Invalid department entry in file name: " << filename << ", line: " << line << endl;
             rejected++;
             continue;
         }
 
-
-        // check if department name already exists
-        // seatch the deparment tree for duplicate department names
-        //handle the dfirst deparment
-
-        if(accepted == 0) {
-            if(parentName != "NONE") {
-                cout << "Warning: First department must have parent as NONE in file name: " << filename << ", line: " << line << endl;
+        string error;
+        if(parentDepartmentName.empty() || parentDepartmentName == "None" || parentDepartmentName == "none" || parentDepartmentName == "NONE") {
+            if(!departmentTree.addRoot(departmentName, error)) {
+                cout << "Error adding root department in file name: " << filename << ", line: " << line << ": " << error << endl;
                 rejected++;
                 continue;
             }
-            // Insert this as the root department
+        } else {
+            if(!departmentTree.addChild(departmentName, parentDepartmentName, error)) {
+                cout << "Error adding child department in file name: " << filename << ", line: " << line << ": " << error << endl;
+                rejected++;
+                continue;
+            }
         }
-        else {
-            // search the department tree for the parent department
-            // if the parent department does not exist, reject this entry
-            // insert this department under the parent department1
-        }
-
         accepted++;
     }
     departmentFile.close();
@@ -295,27 +287,38 @@ int main(){
     FacilitiesHash facilitiesHash;
     vector<string> buildings;
     vector<vector<int>> adjacencyList; 
+    CampusGraph campusGraph;
+    DepartmentTree departmentTree;
+    
     loadBuildingName("data/BuildingName.txt", buildings);
     adjacencyList.resize(buildings.size());
     loadConnections("data/connections.txt", buildings, adjacencyList);
     loadFacilities("data/Facilities.txt", facilitiesHash, buildings);
-    loadDepartments("data/Departments.txt");
+    loadDepartments("data/Departments.txt", departmentTree);
 
-    CampusGraph campusGraph;
+    
     int choice;
+    //declare variables for user input
+    string error;
     string facilityID;
+    string facilityName;
+    string facilityCategory;
+    string departmentName;
+    string parentDepartmentName;
     string startingBuilding;
-    while (choice != 10){
+
+    while (choice != 18){
+        cout << endl << endl;
         cout << "==== Campus Navigation and Facilities System ====" << endl;
-        cout << "1. Visit all facilities: " << endl;
-        cout << "2. Search Facilities by ID" << endl;
-        cout << "3. Search Facilities by Name" << endl;
-        cout << "4. Search Facilities by Category" << endl;
-        cout << "5. View campus Graph" << endl; // me
-        cout << "6. Display graph counts and degrees" << endl; // me
-        cout << "7. Find reachable buildings" << endl; //me
-        cout << "8. Find shortest path " << endl; // me
-        cout << "9. Add departments" << endl;
+        cout << " 1. Visit all facilities: " << endl;
+        cout << " 2. Search Facilities by ID" << endl;
+        cout << " 3. Search Facilities by Name" << endl;
+        cout << " 4. Search Facilities by Category" << endl;
+        cout << " 5. View campus Graph" << endl; // me
+        cout << " 6. Display graph counts and degrees" << endl; // me
+        cout << " 7. Find reachable buildings" << endl; //me
+        cout << " 8. Find shortest path " << endl; // me
+        cout << " 9. Add departments" << endl;
         cout << "10. Search departments" << endl;
         cout << "11. Display departments hierarchy" << endl;
         cout << "12. Preorder traversal" << endl;
@@ -327,6 +330,7 @@ int main(){
         cout << "18. Exit" << endl;
         cout << "Enter your choice: ";
         cin >> choice;
+        cout << endl << endl;
         switch(choice) {
             case 1:
                 facilitiesHash.displayFacilities();
@@ -342,16 +346,44 @@ int main(){
                 }
                 break;
             }
-            case 3: 
-                // Search Facilities by Name
+
+            case 3: {
+                // Search Facilities by Name - Samuel A
+                cout << "Enter the facility name: ";
+                cin.ignore(); // Clear the newline character from the input buffer
+                getline(cin, facilityName);
+                // Implement the search by name functionality here
+                facility* result = facilitiesHash.searchByName(facilityName);
+                if (result) {
+                    cout << "Facility ID: " << result->id << "| Name: " << result->name << "| Building: " << result->buildingName << "| Category: " << result->category << endl;
+                } else {
+                    cout << "Facility with name " << facilityName << " not found." << endl;
+                }
+            
                 break;
-            case 4:
-                // Search Facilities by Category
+            }
+
+            case 4: {
+                // Search Facilities by Category - Samuel A
+                cout << "Enter the facility category: ";
+                cin.ignore(); // Clear the newline character from the input buffer
+                getline(cin, facilityCategory);
+                // Implement the search by category functionality here
+                facility* resultCategory = facilitiesHash.searchByCategory(facilityCategory);
+                if (resultCategory) {
+                    cout << "Facility ID: " << resultCategory->id << "| Name: " << resultCategory->name << "| Building: " << resultCategory->buildingName << "| Category: " << resultCategory->category << endl;
+                } else {
+                    cout << "Facility with category " << facilityCategory << " not found." << endl;
+                }
+            
                 break;
+            }
+
             case 5:
                 campusGraph.displayGraph(buildings, adjacencyList);
                 break;
             case 6:
+
                 campusGraph.graphCountsAndDegrees(buildings, adjacencyList);
                 break;
             case 7:
@@ -362,34 +394,88 @@ int main(){
             case 8:
                 campusGraph.shortestPath(startingBuilding, startingBuilding);
                 break;  
-            case 9:
+            case 9: {
                 // Add Departments
+                cout << "Enter the department name: ";
+                cin.ignore(); // Clear the newline character from the input buffer
+                getline(cin, departmentName);
+                cout << "Enter the parent department name or 'None' if it's a root department: ";
+
+                getline(cin, parentDepartmentName);
+
+                // if the user enters "None" for the parent department, we will treat it as a root department
+
+                if (parentDepartmentName == "None" || parentDepartmentName == "none" || parentDepartmentName == "NONE") {
+                    departmentTree.addRoot(departmentName, error);
+                    if (!error.empty()) {
+                        cout << "Error adding root department: " << error << endl;
+                    } else {
+                        cout << "Root department added successfully." << endl;
+                    }
+                }
+                
+                //adding a child department to the tree
+                else {
+                    if (!departmentTree.addChild(departmentName, parentDepartmentName, error)) {
+                        cout << "Error adding department: " << error << endl;
+                    } else {
+                        cout << "Department added successfully." << endl;
+                    }
+                }
+                
+            
                 break;
-            case 10:
+            }
+
+            case 10:{
                 // Search Departments  
+                cin.ignore(); // Clear the newline character from the input buffer
+                cout << "Enter the department name to search: ";
+                getline(cin, departmentName);
+                // Implement the search department functionality here
+                DepartmentNode* departmentResult = departmentTree.find(departmentName);
+                if (departmentResult) {
+                    cout << "Department found: " << departmentResult->name << endl;
+                    cout << "Parent: " << (departmentResult->parent ? departmentResult->parent->name : "None") << endl;
+                    cout << "Direct children: " << departmentResult->children.size() << endl;
+                    cout << "Depth: " << departmentResult->depth << endl;
+                } else {
+                    cout << "Department with name \"" << departmentName << "\" not found." << endl;
+                }
                 break;
+            }
+
             case 11:
                 // Display Departments Hierarchy
+                departmentTree.displayHierarchy();
                 break;
             case 12:
-                // Preorder Traversal
+                // Preorder Traversal 
+                departmentTree.displayPreorder();
+                break;
             case 13:
-                // Postorder Traversal
+                // Postorder Traversal 
+                departmentTree.displayPostorder();
                 break;
             case 14:
                 // Level-order Traversal
+                departmentTree.displayLevelOrder();
                 break;
             case 15:
                 // Department Stats
-                break;  
+                departmentTree.displayStatistics();
+                break;
             case 16:
-                // Facility Category Report
+                // Facility Category Report 
+                facilitiesHash.facilityCategoryReport();
                 break;
             case 17:
                 campusGraph.connectivityReport(buildings, adjacencyList);
                 break;
             case 18:    
             cout << "Thank you for using the Campus Navigation and Facilities System." << endl;
+                break;
+
             default:
                 cout << "Invalid choice. Please try again." << endl;
                 break;

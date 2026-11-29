@@ -27,8 +27,11 @@ class FacilitiesHash {
         int hashFunction(const string& id) const;
         void insert(const string& id, const string& name, const string& buildingName, const string& category);
         facility* search(const string& id) const;
+        facility* searchByName(const string& name) const; // search by name function - SA
+        facility* searchByCategory(const string& category) const; // search by category function - SA
         void displayFacilities() const;
         void displayStats() const;
+        void facilityCategoryReport() const; // display facility category report - SA
 };
 
 

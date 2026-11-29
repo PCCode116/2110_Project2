@@ -1,6 +1,7 @@
 #include "facilitieHash.h"
 #include <iostream>
 #include <string>
+#include <map>
 using namespace std;
 
 FacilitiesHash::FacilitiesHash() {
@@ -71,6 +72,33 @@ facility* FacilitiesHash::search(const string& id) const{
 
 }
 
+facility* FacilitiesHash::searchByName(const string& name) const {
+    for (int i = 0; i < tableSize; i++) {
+        facility* current = table[i];
+        while (current != nullptr) {
+            if (current->name == name) {
+                return current;
+            }
+            current = current->next;
+        }
+    }
+    return nullptr;
+}
+
+facility* FacilitiesHash::searchByCategory(const string& category) const {
+    //search through the hash table for all facilitys with the given category
+    for (int i = 0; i < tableSize; i++) {
+        facility* current = table[i];
+        while (current != nullptr) {
+            if (current->category == category) {
+                return current;
+            }
+            current = current->next;
+        }
+    }
+    return nullptr;
+}
+
 void FacilitiesHash::displayFacilities() const {
     for (int i = 0; i < tableSize; i++) {
         facility* current = table[i];
@@ -85,4 +113,25 @@ void FacilitiesHash::displayStats() const {
     cout << "Table Size: " << tableSize << endl;
     cout << "Total Facilities: " << emptySlots << endl;
     cout << "Collisions: " << collisionCount << endl;
+}
+
+void FacilitiesHash::facilityCategoryReport() const {
+    //gives a report of all the facilities in the hash table grouped by category and the number of facilities in each category along with the percentage of facilities in each category relative to the total number of facilities
+    //create a map to store the category and the number of facilities in that category
+    map<string, int> categoryCount;
+    
+    for (int i = 0; i < tableSize; i++) {
+        facility* current = table[i];
+        while (current != nullptr) {
+            categoryCount[current->category]++;
+            current = current->next;
+        }
+    }
+    cout << "Facility Category Report:" << endl;
+    for (const auto& pair : categoryCount) {
+        cout << "Category: " << pair.first << " | Count: " << pair.second << " | Percentage: " << (static_cast<double>(pair.second) / emptySlots * 100) << "%" << endl;
+    }
+        cout << "Category: " << "total" << " | Count: " << emptySlots << " | Percentage: " << 100 << "%" << endl;
+    
+
 }
