@@ -371,26 +371,61 @@ int main(){
                 break;  
             case 9:
                 // Add Departments
-                break;
+                string name, parent, err;
+                cout << "Department name: "; getline(cin, name);
+                if (trim(name).empty()) { 
+                    cout << "Error: name cannot be blank." << endl; 
+                    break; }   
+               bool ok;
+               if (tree.isEmpty()) {
+                   ok = tree.addRoot(name, err);   //We need to have a parent name
+               }
+               else {
+               cout << "Parent name: "; 
+               getline(cin, parent);
+               if (trim(parent).empty()) { 
+                   cout << "Error: name cannot be blank." << endl; 
+                   break; 
+               }
+               ok = tree.addChild(name, parent, err);
+    }
+    cout << (ok ? "Department added." : "Error: " + err) << endl;
+    break;
+}
             case 10:
-                // Search Departments  
-                break;
+                // Search Departments
+                string n; 
+                cout << "Department name: "; 
+                getline(cin, n);
+                if (trim(n).empty()){ 
+                     cout << "Error: name cannot be blank." << endl;
+                }
+                else {
+                    tree.displaySearch(n);
+                }
+                break; 
             case 11:
                 // Display Departments Hierarchy
+                tree.DisplayHierarchy();
                 break;
             case 12:
                 // Preorder Traversal
+                tree.DisplayPreorder();
             case 13:
                 // Postorder Traversal
+                tree.DisplayPostorder();
                 break;
             case 14:
                 // Level-order Traversal
+                tree.DisplayLevelOrder();
                 break;
             case 15:
                 // Department Stats
+                tree.DisplayStatistics();
                 break;  
             case 16:
                 // Facility Category Report
+                
                 break;
             case 17:
                 campusGraph.connectivityReport(buildings, adjacencyList);
