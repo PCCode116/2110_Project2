@@ -5,6 +5,7 @@
 #include <facilitieHash.h>
 #include <tree.h>
 #include <campusGraph.h>
+#include <tree.h>
 using namespace std;
 //g++ -I include src/main.cpp src/campusGraph.cpp src/facilitieHash.cpp -o program
 bool sameName(const string& name1, const string& name2) {
@@ -231,7 +232,7 @@ void loadFacilities(const string& filename, FacilitiesHash& facilitiesHash, cons
     facilitiesHash.displayStats();
 
 }
-void loadDepartments(const string& filename, DepartmentTree& departmentTree) {
+void loadDepartments(const string& filename, DepartmentTree& departmentTree, DepartmentTree& tree) {
     ifstream departmentFile(filename);
     int accepted = 0;
     int rejected = 0;
@@ -246,6 +247,7 @@ void loadDepartments(const string& filename, DepartmentTree& departmentTree) {
         line++;
         department = trim(department);
         
+        if(department.empty() || department[0] == '#') {
         if(department.empty() || department[0] == '#') {
             continue;
         }
@@ -280,6 +282,7 @@ void loadDepartments(const string& filename, DepartmentTree& departmentTree) {
         }
         accepted++;
     }
+
     departmentFile.close();
     cout << "Departments loaded: " << accepted << " accepted, " << rejected << " rejected." << endl;
 }

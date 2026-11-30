@@ -1,5 +1,5 @@
 // tree.h
-
+// this is our basic tree construct with parents and children as well as helper functions and traversial functions.
 #ifndef TREE_H
 #define TREE_H
 #include <string>
