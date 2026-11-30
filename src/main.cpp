@@ -4,6 +4,7 @@
 #include <vector>
 #include <facilitieHash.h>
 #include <campusGraph.h>
+#include <tree.h>
 using namespace std;
 //g++ -I include src/main.cpp src/campusGraph.cpp src/facilitieHash.cpp -o program
 bool sameName(const string& name1, const string& name2) {
@@ -245,12 +246,10 @@ void loadDepartments(const string& filename) {
         line++;
         department = trim(department);
         
-        if(department.empty()) {
+        if(department.empty() || department[0] == '#') {
             continue;
         }
-        if(department[0] == '#') {
-            continue;
-        }
+        
         size_t pos = department.find('|');
         if(pos == string::npos || department.find('|', pos + 1) != string::npos) {
             cout << "Warning: Invalid department format in file name: " << filename << ", line: " << line << endl;
@@ -267,27 +266,34 @@ void loadDepartments(const string& filename) {
             continue;
         }
 
+        string error;
+        bool ok;
 
-        // check if department name already exists
-        // seatch the deparment tree for duplicate department names
-        //handle the dfirst deparment
-
-        if(accepted == 0) {
-            if(parentName != "NONE") {
-                cout << "Warning: First department must have parent as NONE in file name: " << filename << ", line: " << line << endl;
+        if (tree.isEmpty()) {
+            // root must have NONE as parent otherwise the tree doesn't work
+            if (!sameName(parentName, "NONE")) {
+                cout << "Warning: " << filename << ", line " << line
+                     << ": first department must have parent NONE (found \""
+                     << parentName << "\")" << endl;
                 rejected++;
                 continue;
             }
-            // Insert this as the root department
+            ok = tree.addRoot(departmentName, error);
         }
         else {
-            // search the department tree for the parent department
-            // if the parent department does not exist, reject this entry
-            // insert this department under the parent department1
+            // we don't accept repeating names        
+            ok = tree.addChild(departmentName, parentName, error);
+        }
+
+        if (!ok) {
+            cout << "Warning: " << filename << ", line " << line << ": " << error << endl;
+            rejected++;
+            continue;
         }
 
         accepted++;
     }
+
     departmentFile.close();
     cout << "Departments loaded: " << accepted << " accepted, " << rejected << " rejected." << endl;
 }
@@ -295,6 +301,7 @@ int main(){
     FacilitiesHash facilitiesHash;
     vector<string> buildings;
     vector<vector<int>> adjacencyList; 
+    DepartmentTree tree
     loadBuildingName("data/BuildingName.txt", buildings);
     adjacencyList.resize(buildings.size());
     loadConnections("data/connections.txt", buildings, adjacencyList);
