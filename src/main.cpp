@@ -231,7 +231,7 @@ void loadFacilities(const string& filename, FacilitiesHash& facilitiesHash, cons
     facilitiesHash.displayStats();
 
 }
-void loadDepartments(const string& filename) {
+void loadDepartments(const string& filename, DepartmentTree& tree) {
     ifstream departmentFile(filename);
     int accepted = 0;
     int rejected = 0;
@@ -301,12 +301,12 @@ int main(){
     FacilitiesHash facilitiesHash;
     vector<string> buildings;
     vector<vector<int>> adjacencyList; 
-    DepartmentTree tree
+    DepartmentTree tree;
     loadBuildingName("data/BuildingName.txt", buildings);
     adjacencyList.resize(buildings.size());
     loadConnections("data/connections.txt", buildings, adjacencyList);
     loadFacilities("data/Facilities.txt", facilitiesHash, buildings);
-    loadDepartments("data/Departments.txt");
+    loadDepartments("data/Departments.txt", tree);
 
     CampusGraph campusGraph;
     int choice;
@@ -334,6 +334,7 @@ int main(){
         cout << "18. Exit" << endl;
         cout << "Enter your choice: ";
         cin >> choice;
+        cin.ignore(10000, '\n');
         switch(choice) {
             case 1:
                 facilitiesHash.displayFacilities();
@@ -369,13 +370,14 @@ int main(){
             case 8:
                 campusGraph.shortestPath(startingBuilding, startingBuilding);
                 break;  
-            case 9:
+            case 9:{
                 // Add Departments
                 string name, parent, err;
                 cout << "Department name: "; getline(cin, name);
                 if (trim(name).empty()) { 
                     cout << "Error: name cannot be blank." << endl; 
-                    break; }   
+                    break; 
+               }   
                bool ok;
                if (tree.isEmpty()) {
                    ok = tree.addRoot(name, err);   //We need to have a parent name
@@ -387,12 +389,12 @@ int main(){
                    cout << "Error: name cannot be blank." << endl; 
                    break; 
                }
-               ok = tree.addChild(name, parent, err);
-    }
-    cout << (ok ? "Department added." : "Error: " + err) << endl;
-    break;
-}
-            case 10:
+               ok = tree.addChild(name, parent, err);     
+               }
+               cout << (ok ? "Department added." : "Error: " + err) << endl;
+               break;
+        }
+            case 10:{
                 // Search Departments
                 string n; 
                 cout << "Department name: "; 
@@ -406,22 +408,23 @@ int main(){
                 break; 
             case 11:
                 // Display Departments Hierarchy
-                tree.DisplayHierarchy();
+                tree.displayHierarchy();
                 break;
             case 12:
                 // Preorder Traversal
-                tree.DisplayPreorder();
+                tree.displayPreorder();
+                break;
             case 13:
                 // Postorder Traversal
-                tree.DisplayPostorder();
+                tree.displayPostorder();
                 break;
             case 14:
                 // Level-order Traversal
-                tree.DisplayLevelOrder();
+                tree.displayLevelOrder();
                 break;
             case 15:
                 // Department Stats
-                tree.DisplayStatistics();
+                tree.displayStatistics();
                 break;  
             case 16:
                 // Facility Category Report
