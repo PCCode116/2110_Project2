@@ -1,5 +1,6 @@
 #include "campusGraph.h"
 #include <iostream>
+#include <fstream>
 #include <queue>
 #include <stack>
 CampusGraph::CampusGraph(){
@@ -55,6 +56,7 @@ void CampusGraph::addConnection(const string& fromBuilding, const string& toBuil
     adjacencyList[fromIndex].push_back(toIndex);
     adjacencyList[toIndex].push_back(fromIndex);
 }
+
 void CampusGraph::displayGraph(const vector<string>& buildings, const vector<vector<int>>& adjacencyList) const{
     cout << "Campus Graph:" << endl;
     for(int i = 0; i < buildings.size(); ++i) {

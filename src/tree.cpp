@@ -49,6 +49,7 @@ bool DepartmentTree::addRoot(const string& rawName, string& error) {
     n->depth = 0;
     root = n;
     nodes.push_back(n);
+    
     return true;
 }
 
@@ -65,6 +66,8 @@ bool DepartmentTree::addChild(const string& rawName, const string& parentName, s
     n->depth = p->depth + 1;
     p->children.push_back(n);
     nodes.push_back(n);
+
+    
     return true;
 }
 

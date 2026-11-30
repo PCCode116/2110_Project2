@@ -279,6 +279,8 @@ void loadDepartments(const string& filename, DepartmentTree& departmentTree) {
     departmentFile.close();
     cout << "Departments loaded: " << accepted << " accepted, " << rejected << " rejected." << endl;
 }
+
+
 int main(){
 
     FacilitiesHash facilitiesHash;
@@ -296,6 +298,7 @@ int main(){
     campusGraph.updateGraph(buildings, adjacencyList);
     
     int choice;
+    int loopCount = 0;
     //declare variables for user input
     string error;
     string facilityID;
@@ -311,6 +314,10 @@ int main(){
     
     
     while (choice != 18){
+        if (loopCount > 100) {
+            cout << "Too many invalid inputs. Exiting program." << endl;
+            break;
+        }
         cout << endl << endl;
         cout << "==== Campus Navigation and Facilities System ====" << endl;
         cout << " 1. Visit all facilities: " << endl;
@@ -372,9 +379,9 @@ int main(){
                 cin.ignore(); // Clear the newline character from the input buffer
                 getline(cin, facilityCategory);
                 // Implement the search by category functionality here
-                facility* resultCategory = facilitiesHash.searchByCategory(facilityCategory);
+                bool resultCategory = facilitiesHash.searchByCategory(facilityCategory);
                 if (resultCategory) {
-                    cout << "Facility ID: " << resultCategory->id << "| Name: " << resultCategory->name << "| Building: " << resultCategory->buildingName << "| Category: " << resultCategory->category << endl;
+                    cout << "Facilities with category " << facilityCategory << " found." << endl;
                 } else {
                     cout << "Facility with category " << facilityCategory << " not found." << endl;
                 }
@@ -393,7 +400,9 @@ int main(){
                 cout << "Enter the starting building: ";
                 cin.ignore(); // Clear the newline character from the input buffer
                 getline(cin, startingBuilding);
+                trim(startingBuilding);
                 campusGraph.bfsSearch(startingBuilding, buildings, adjacencyList);
+                
                 break;
             case 8:
                 cout << "Enter the starting building: ";
@@ -485,10 +494,14 @@ int main(){
                 break;
             case 18:    
             cout << "Thank you for using the Campus Navigation and Facilities System." << endl;
+                
                 break;
 
             default:
                 cout << "Invalid choice. Please try again." << endl;
+                cin.clear(); // Clear the error state of cin
+                cin.ignore();
+                loopCount++; // Increment loop count for invalid input
                 break;
         }
     }

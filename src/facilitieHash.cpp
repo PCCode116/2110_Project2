@@ -85,18 +85,23 @@ facility* FacilitiesHash::searchByName(const string& name) const {
     return nullptr;
 }
 
-facility* FacilitiesHash::searchByCategory(const string& category) const {
+bool FacilitiesHash::searchByCategory(const string& category) const {
     //search through the hash table for all facilitys with the given category
+    bool found = false;
     for (int i = 0; i < tableSize; i++) {
         facility* current = table[i];
         while (current != nullptr) {
             if (current->category == category) {
-                return current;
+                cout << "Facility ID: " << current->id << "| Name: " << current->name << "| Building: " << current->buildingName << "| Category: " << current->category << endl;
+                found = true;
             }
             current = current->next;
         }
     }
-    return nullptr;
+    if (!found) {
+        return false;
+    }
+    return true;
 }
 
 void FacilitiesHash::displayFacilities() const {
