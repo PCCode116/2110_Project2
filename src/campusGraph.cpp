@@ -5,6 +5,12 @@
 CampusGraph::CampusGraph(){
 
 }
+
+void CampusGraph::updateGraph(const vector<string>& buildings, const vector<vector<int>>& adjacencyList) {
+    this->buildings = buildings;
+    this->adjacencyList = adjacencyList;
+}
+
 void CampusGraph::addBuilding(const string& buildingName){
     for(const string& building : buildings){
         if (building == buildingName) {
@@ -16,7 +22,8 @@ void CampusGraph::addBuilding(const string& buildingName){
     adjacencyList.push_back(vector<int>());
 }
 int CampusGraph::findBuildingIndex(const string& buildingName) const{
-    for(int i = 0; i < buildings.size(); i++){
+    //find the index of the building in the buildings vector
+    for(int i = 0; i < buildings.size(); ++i) {
         if (buildings[i] == buildingName) {
             return i;
         }
@@ -53,7 +60,7 @@ void CampusGraph::displayGraph(const vector<string>& buildings, const vector<vec
     for(int i = 0; i < buildings.size(); ++i) {
         cout << "Building: " << buildings[i] << " is connected to: ";
         for(int neighbor : adjacencyList[i]) {
-            cout << buildings[neighbor] << " ";
+            cout << buildings[neighbor] << " | ";
         }
         cout << endl;
     }
@@ -105,64 +112,58 @@ void CampusGraph::bfsSearch(const string& startBuilding, const vector<string>& b
         }
     }
 }
-void CampusGraph::shortestPath(const string& startBuilding, const string& endBuilding) const{
+void CampusGraph::shortestPath(const string& startBuilding, const string& endBuilding, const vector<string>& buildings, const vector<vector<int>>& adjacencyList) const{
     int startIndex = findBuildingIndex(startBuilding);
     int endIndex = findBuildingIndex(endBuilding);
-    int currentIndex = endIndex;
+    
     if (startIndex == -1 || endIndex == -1) {
         cout << "Warning: One or both buildings not found for shortest path: " << startBuilding << " - " << endBuilding << endl;
         return;
     }
-    if (startIndex == endIndex) {
-        cout << "Warning: Start and end buildings are the same: " << startBuilding << endl;
-        return;
-    }
-    
-    vector<int> parent(buildings.size(), -1);
-    vector<bool> visited(buildings.size(), false);
+
+    vector<int> distances(buildings.size(), -1);
+    vector<int> previous(buildings.size(), -1);
     queue<int> bfsQueue;
 
     bfsQueue.push(startIndex);
-    visited[startIndex] = true;
+    distances[startIndex] = 0;
 
     while (!bfsQueue.empty()) {
         int currentIndex = bfsQueue.front();
         bfsQueue.pop();
 
-        if (currentIndex == endIndex) {
-            break;
-        }
-
         for (int neighbor : adjacencyList[currentIndex]) {
-            if (!visited[neighbor]) {
+            if (distances[neighbor] == -1) {
                 bfsQueue.push(neighbor);
-                visited[neighbor] = true;
-                parent[neighbor] = currentIndex;
+                distances[neighbor] = distances[currentIndex] + 1;
+                previous[neighbor] = currentIndex;
+
+                if (neighbor == endIndex) {
+                    break;
+                }
             }
         }
     }
-    if (parent[endIndex] == -1 && startIndex != endIndex) {
-        cout << "No path found from " << startBuilding << " to " << endBuilding << endl;
+
+    if (distances[endIndex] == -1) {
+        cout << "No path found from " << startBuilding << " to " << endBuilding << "." << endl;
         return;
     }
-    stack<int> pathStack;
-    while (currentIndex != -1) {
-        pathStack.push(currentIndex);
-        currentIndex = parent[currentIndex];
-    }
-    int pathcount = 0;
 
-    while(!pathStack.empty()) {
+    stack<int> pathStack;
+    for (int at = endIndex; at != -1; at = previous[at]) {
+        pathStack.push(at);
+    }
+
+    cout << "Shortest path from " << startBuilding << " to " << endBuilding << ": ";
+    while (!pathStack.empty()) {
         cout << buildings[pathStack.top()];
         pathStack.pop();
         if (!pathStack.empty()) {
             cout << " -> ";
         }
-        pathcount++;
     }
     cout << endl;
-    int pathlength = pathcount - 1;
-    cout << "Shortest path length: " << pathlength << " connections" << endl;
 }
 void CampusGraph::connectivityReport(const vector<string>& buildings, const vector<vector<int>>& adjacencyList) const{
     int maxDegree = 0;

@@ -5,7 +5,6 @@
 #include <facilitieHash.h>
 #include <tree.h>
 #include <campusGraph.h>
-#include <tree.h>
 using namespace std;
 //g++ -I include src/main.cpp src/campusGraph.cpp src/facilitieHash.cpp -o program
 bool sameName(const string& name1, const string& name2) {
@@ -64,6 +63,7 @@ void loadBuildingName(const string& filename, vector<string>& buildings) {
         }
 
         buildings.push_back(buildingName);
+        
         accepted++;
     }
   
@@ -78,75 +78,70 @@ int findBuilding(const vector<string>& buildings, const string& buildingName) {
     }
     return -1;
 }
-void loadConnections(const string& filename, vector<string>& buildings, vector<vector<int>>& adjacencyList){
-    ifstream connectionFile(filename);
+void loadConnections(const string& filename, vector<string>& buildings, vector<vector<int>>& adjacencyList) {
+    ifstream connectionsFile(filename);
     int accepted = 0;
     int rejected = 0;
     int line = 0;
 
-    if (!connectionFile) {
+    if (!connectionsFile) {
         cerr << "Error opening file: " << filename << endl;
         return;
     }
     string connection;
-    while(getline(connectionFile, connection)) {
-        line++;
+
+    while(getline(connectionsFile, connection)){
+        ++line;
         connection = trim(connection);
-        if (connection.empty() || connection[0] == '#') {
+
+        if (connection.empty()) {
             continue;
         }
-        size_t position = connection.find('|');
-        if(position == string::npos || connection.find('|', position + 1) != string::npos) {
+        if (connection[0] == '#') {
+            continue;
+        }
+        size_t delimiterPos = connection.find('|');
+        if (delimiterPos == string::npos || connection.find('|', delimiterPos + 1) != string::npos) {
             cout << "Warning: Invalid connection format in file name: " << filename << ", line: " << line << endl;
             rejected++;
             continue;
         }
-        string buildingA = trim(connection.substr(0, position));
-        string buildingB = trim(connection.substr(position + 1));
 
-        if (buildingA.empty() || buildingB.empty()) {
-            cout << "Warning: Invalid connection format in file name: " << filename << ", line: " << line << endl;
+        string fromBuilding = trim(connection.substr(0, delimiterPos));
+        string toBuilding = trim(connection.substr(delimiterPos + 1));
+
+        int fromIndex = findBuilding(buildings, fromBuilding);
+        int toIndex = findBuilding(buildings, toBuilding);
+
+        if (fromIndex == -1 || toIndex == -1) {
+            cout << "Warning: One or both buildings not found for connection in file name: " << filename << ", line: " << line << endl;
             rejected++;
             continue;
         }
 
-        int indexA = findBuilding(buildings, buildingA);
-        int indexB = findBuilding(buildings, buildingB);
-        
-        if (indexA == -1 || indexB == -1) {
-            cout << "Warning: Building not found in file name: " << filename << ", line: " << line << endl;
-            rejected++;
-            continue;
-        }
-
-        if (indexA == indexB) {
-            cout << "Warning: Connection between the same building in file name: " << filename << ", line: " << line << endl;
-            rejected++;
-            continue;
-        }
-        bool duplicate = false;
-        for(int neighbor : adjacencyList[indexA]) {
-            if (neighbor == indexB) {
-                duplicate = true;
+        // Check for duplicate connections
+        bool duplicateConnection = false;
+        for(int neighbor : adjacencyList[fromIndex]) {
+            if (neighbor == toIndex) {
+                duplicateConnection = true;
                 break;
             }
         }
-
-        if (duplicate) {
+        if (duplicateConnection) {
             cout << "Warning: Duplicate connection found in file name: " << filename << ", line: " << line << endl;
             rejected++;
             continue;
         }
 
-        adjacencyList[indexA].push_back(indexB);
-        adjacencyList[indexB].push_back(indexA);
+        adjacencyList[fromIndex].push_back(toIndex);
+        adjacencyList[toIndex].push_back(fromIndex);
+        
         accepted++;
-    
-    
     }
-    connectionFile.close();
+  
+    connectionsFile.close();
     cout << "Connections loaded: " << accepted << " accepted, " << rejected << " rejected." << endl;
-
+    
 }
 void loadFacilities(const string& filename, FacilitiesHash& facilitiesHash, const vector<string>& buildings) {
     ifstream facilityFile(filename);
@@ -232,7 +227,7 @@ void loadFacilities(const string& filename, FacilitiesHash& facilitiesHash, cons
     facilitiesHash.displayStats();
 
 }
-void loadDepartments(const string& filename, DepartmentTree& departmentTree, DepartmentTree& tree) {
+void loadDepartments(const string& filename, DepartmentTree& departmentTree) {
     ifstream departmentFile(filename);
     int accepted = 0;
     int rejected = 0;
@@ -247,7 +242,6 @@ void loadDepartments(const string& filename, DepartmentTree& departmentTree, Dep
         line++;
         department = trim(department);
         
-        if(department.empty() || department[0] == '#') {
         if(department.empty() || department[0] == '#') {
             continue;
         }
@@ -282,11 +276,11 @@ void loadDepartments(const string& filename, DepartmentTree& departmentTree, Dep
         }
         accepted++;
     }
-
     departmentFile.close();
     cout << "Departments loaded: " << accepted << " accepted, " << rejected << " rejected." << endl;
 }
 int main(){
+
     FacilitiesHash facilitiesHash;
     vector<string> buildings;
     vector<vector<int>> adjacencyList; 
@@ -299,6 +293,7 @@ int main(){
     loadFacilities("data/Facilities.txt", facilitiesHash, buildings);
     loadDepartments("data/Departments.txt", departmentTree);
 
+    campusGraph.updateGraph(buildings, adjacencyList);
     
     int choice;
     //declare variables for user input
@@ -309,7 +304,12 @@ int main(){
     string departmentName;
     string parentDepartmentName;
     string startingBuilding;
+    string destinationBuilding;
 
+    //print campus graph for testing
+    
+    
+    
     while (choice != 18){
         cout << endl << endl;
         cout << "==== Campus Navigation and Facilities System ====" << endl;
@@ -391,11 +391,19 @@ int main(){
                 break;
             case 7:
                 cout << "Enter the starting building: ";
-                cin >> startingBuilding;
+                cin.ignore(); // Clear the newline character from the input buffer
+                getline(cin, startingBuilding);
                 campusGraph.bfsSearch(startingBuilding, buildings, adjacencyList);
                 break;
             case 8:
-                campusGraph.shortestPath(startingBuilding, startingBuilding);
+                cout << "Enter the starting building: ";
+                cin.ignore(); // Clear the newline character from the input buffer
+                getline(cin, startingBuilding);
+                trim(startingBuilding);
+                cout << "Enter the destination building: ";
+                getline(cin, destinationBuilding);
+                trim(destinationBuilding);
+                campusGraph.shortestPath(startingBuilding, destinationBuilding, buildings, adjacencyList);
                 break;  
             case 9: {
                 // Add Departments
