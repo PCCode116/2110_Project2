@@ -306,7 +306,7 @@ int main(){
     adjacencyList.resize(buildings.size());
     loadConnections("data/connections.txt", buildings, adjacencyList);
     loadFacilities("data/Facilities.txt", facilitiesHash, buildings);
-    loadDepartments("data/Departments.txt", tree);
+    loadDepartments("data/departments.txt", tree);
 
     CampusGraph campusGraph;
     int choice;
@@ -406,6 +406,7 @@ int main(){
                     tree.displaySearch(n);
                 }
                 break; 
+            }
             case 11:
                 // Display Departments Hierarchy
                 tree.displayHierarchy();
